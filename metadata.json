@@ -1,0 +1,5 @@
+{
+  "name": "EduCommand - School Command Center",
+  "description": "A premium, real-time school management dashboard for administrators with AI-powered insights, GPS tracking, and comprehensive monitoring.",
+  "requestFramePermissions": ["geolocation"]
+}

@@ -1,0 +1,159 @@
+{
+  "entities": {
+    "SchoolStats": {
+      "title": "School Statistics",
+      "description": "Real-time KPI data for the school dashboard.",
+      "type": "object",
+      "properties": {
+        "totalStudents": { "type": "number" },
+        "attendancePercentage": { "type": "number" },
+        "teachersPresent": { "type": "number" },
+        "totalTeachers": { "type": "number" },
+        "activeBuses": { "type": "number" },
+        "totalBuses": { "type": "number" },
+        "feesCollectedToday": { "type": "number" },
+        "pendingFees": { "type": "number" },
+        "openComplaints": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["totalStudents", "attendancePercentage", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "Attendance Record",
+      "description": "Daily attendance for a specific class and section.",
+      "type": "object",
+      "properties": {
+        "class": { "type": "string" },
+        "section": { "type": "string" },
+        "present": { "type": "number" },
+        "absent": { "type": "number" },
+        "longLeave": { "type": "number" },
+        "date": { "type": "string", "format": "date" }
+      },
+      "required": ["class", "section", "present", "absent", "date"]
+    },
+    "Teacher": {
+      "title": "Teacher Profile",
+      "description": "Teacher information and performance metrics.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "subject": { "type": "string" },
+        "status": { "type": "string", "enum": ["present", "absent", "on-leave"] },
+        "performanceScore": { "type": "number" },
+        "attendanceConsistency": { "type": "number" }
+      },
+      "required": ["name", "status"]
+    },
+    "Bus": {
+      "title": "Transport Bus",
+      "description": "Bus tracking and status information.",
+      "type": "object",
+      "properties": {
+        "busNumber": { "type": "string" },
+        "status": { "type": "string", "enum": ["running", "in-school", "maintenance"] },
+        "location": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" }
+          }
+        },
+        "speed": { "type": "number" },
+        "delayMinutes": { "type": "number" },
+        "route": { "type": "string" }
+      },
+      "required": ["busNumber", "status"]
+    },
+    "FeeRecord": {
+      "title": "Fee Record",
+      "description": "Financial record for a student or class.",
+      "type": "object",
+      "properties": {
+        "studentName": { "type": "string" },
+        "class": { "type": "string" },
+        "totalFees": { "type": "number" },
+        "paid": { "type": "number" },
+        "pending": { "type": "number" },
+        "dueDate": { "type": "string", "format": "date" },
+        "scholarship": { "type": "boolean" }
+      },
+      "required": ["studentName", "class", "totalFees", "paid"]
+    },
+    "Complaint": {
+      "title": "Complaint/Feedback",
+      "description": "Feedback from parents, students, or teachers.",
+      "type": "object",
+      "properties": {
+        "source": { "type": "string", "enum": ["parent", "student", "teacher"] },
+        "category": { "type": "string", "enum": ["academic", "transport", "fees", "discipline"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["source", "category", "priority", "status", "createdAt"]
+    },
+    "Circular": {
+      "title": "School Circular",
+      "description": "Broadcast messages sent to the school community.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "target": { "type": "string", "enum": ["all", "class-wise", "staff"] },
+        "readCount": { "type": "number" },
+        "totalTarget": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "target", "createdAt"]
+    },
+    "Alert": {
+      "title": "Emergency Alert",
+      "description": "Real-time emergency notifications.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "message": { "type": "string" },
+        "severity": { "type": "string", "enum": ["warning", "critical"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "message", "severity", "active", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/stats/current": {
+      "schema": "SchoolStats",
+      "description": "Current global school statistics."
+    },
+    "/attendance/{recordId}": {
+      "schema": "AttendanceRecord",
+      "description": "Daily attendance records."
+    },
+    "/teachers/{teacherId}": {
+      "schema": "Teacher",
+      "description": "Teacher profiles and performance."
+    },
+    "/buses/{busId}": {
+      "schema": "Bus",
+      "description": "Real-time bus tracking data."
+    },
+    "/fees/{feeId}": {
+      "schema": "FeeRecord",
+      "description": "Student fee records."
+    },
+    "/complaints/{complaintId}": {
+      "schema": "Complaint",
+      "description": "User complaints and feedback."
+    },
+    "/circulars/{circularId}": {
+      "schema": "Circular",
+      "description": "School broadcast messages."
+    },
+    "/alerts/{alertId}": {
+      "schema": "Alert",
+      "description": "Real-time emergency alerts."
+    }
+  }
+}

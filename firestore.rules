@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: stats
+    // Document ID: current
+    // Fields: totalStudents, attendancePercentage, teachersPresent, totalTeachers, activeBuses, totalBuses, feesCollectedToday, pendingFees, openComplaints, updatedAt
+    
+    // Collection: attendance
+    // Fields: class, section, present, absent, longLeave, date
+    
+    // Collection: teachers
+    // Fields: name, subject, status, performanceScore, attendanceConsistency
+    
+    // Collection: buses
+    // Fields: busNumber, status, location, speed, delayMinutes, route
+    
+    // Collection: fees
+    // Fields: studentName, class, totalFees, paid, pending, dueDate, scholarship
+    
+    // Collection: complaints
+    // Fields: source, category, priority, status, description, createdAt
+    
+    // Collection: circulars
+    // Fields: title, content, target, readCount, totalTarget, createdAt
+    
+    // Collection: alerts
+    // Fields: type, message, severity, active, createdAt
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+        (request.auth.token.email == "kppravin74@gmail.com" && request.auth.token.email_verified == true)
+      );
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+    
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    match /stats/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /attendance/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /teachers/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /buses/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /fees/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /complaints/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+      allow create: if isAuthenticated(); // Allow users to submit complaints
+    }
+
+    match /circulars/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /alerts/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+  }
+}
